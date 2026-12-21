@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>온기 시험실 · Study Exam Lab</title>
+<meta name="description" content="김지민 님 전용 AI 시험 문제 제작·풀이 웹사이트 — 자료를 넣으면 AI가 문제를 만들고, 시험지처럼 풀고 인쇄하고, 틀린 문제만 다시 풀 수 있어요. 모든 자료는 브라우저에만 저장됩니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235E8B6E'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23FAF8F4' font-family='serif'%3E온%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#app">본문으로 건너뛰기</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button type="button" class="brand" data-nav="home" aria-label="온기 시험실 홈으로">
+      <span class="brand-mark" aria-hidden="true">온</span>
+      <span class="brand-text"><b>온기 시험실</b><small>Study Exam Lab</small></span>
+    </button>
+    <nav class="topnav" aria-label="주요 메뉴">
+      <button type="button" class="nav-btn" data-nav="home"><span class="nav-ico" aria-hidden="true">🗂</span><span class="nav-long">시험지 보관함</span><span class="nav-short">보관함</span></button>
+      <button type="button" class="nav-btn" data-nav="create"><span class="nav-ico" aria-hidden="true">✎</span><span class="nav-long">새 시험지 만들기</span><span class="nav-short">만들기</span></button>
+    </nav>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="야간 모드로 전환" title="야간 모드">🌙</button>
+      <button type="button" class="ghost-btn" id="settingsBtn"><span aria-hidden="true">⚙</span><span class="settings-label">설정</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ───────────── 홈 · 보관함 ───────────── -->
+  <section class="view" id="view-home" aria-label="시험지 보관함">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">지민 님의 시험 준비 작업실</p>
+        <h1>온기 시험실 <span class="hero-en">Study Exam Lab</span></h1>
+        <p class="hero-desc">자료를 넣으면 AI가 새 문제를 만들어 주고, 실제 시험지처럼 풀고 인쇄할 수 있어요. 틀린 문제만 모아 다시 풀 수도 있답니다.</p>
+        <div class="hero-actions">
+          <button type="button" class="primary-btn big" data-nav="create">✎ 새 시험지 만들기</button>
+          <button type="button" class="btn" data-act="open-settings">⚙ Gemini 키 설정</button>
+        </div>
+        <p class="hero-note">🔒 모든 자료·시험지·API 키는 이 브라우저(localStorage)에만 저장돼요 · 서버비 0원</p>
+      </div>
+      <div class="hero-stats" id="homeStats" aria-label="이용 현황"></div>
+    </div>
+
+    <div class="last-material-banner" id="lastMaterialBanner" hidden></div>
+
+    <div class="home-layout">
+      <aside class="folder-panel" aria-label="과목 폴더">
+        <div class="panel-head">
+          <h2>과목 · 주차 폴더</h2>
+          <button type="button" class="mini-btn" id="newFolderBtn">＋ 폴더</button>
+        </div>
+        <div id="folderList" class="folder-list"></div>
+      </aside>
+
+      <div class="exam-area">
+        <div class="list-head">
+          <div>
+            <h2 id="listTitle">전체 시험지</h2>
+            <p id="listSub"></p>
+          </div>
+          <button type="button" class="primary-btn" data-nav="create">＋ 새 시험지 만들기</button>
+        </div>
+        <div id="examGrid" class="exam-grid"></div>
+        <div id="recentWrap" class="recent-wrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 새 시험지 만들기 ───────────── -->
+  <section class="view" id="view-create" aria-label="새 시험지 만들기" hidden>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">새 시험지 만들기</p>
+        <h1>자료를 넣고, 문제를 받아 보세요</h1>
+        <p class="sub">PDF·문서·이미지·텍스트, 또는 주제 한 줄이면 충분해요. 자료와 키는 이 브라우저에만 저장됩니다.</p>
+      </div>
+      <button type="button" class="btn" data-nav="home">← 보관함</button>
+    </div>
+
+    <div id="createRerollBox"></div>
+
+    <div class="create-grid">
+      <div class="card material-card">
+        <div class="card-head"><span class="step-no">1</span><h2>자료 준비</h2></div>
+
+        <label class="field">
+          <span class="field-label">과목·시험 제목 <em>필수</em></span>
+          <input id="subjInput" type="text" class="input" placeholder="예: 청소년상담복지 · 기말고사" maxlength="60" autocomplete="off">
+        </label>
+
+        <div class="mat-tabs" role="tablist" aria-label="자료 입력 방식">
+          <button type="button" class="mat-tab on" data-act="mat-tab" data-mat="doc" role="tab">📄 PDF·문서</button>
+          <button type="button" class="mat-tab" data-act="mat-tab" data-mat="text" role="tab">📋 텍스트 붙여넣기</button>
+          <button type="button" class="mat-tab" data-act="mat-tab" data-mat="image" role="tab">🖼 이미지·캡처</button>
+          <button type="button" class="mat-tab" data-act="mat-tab" data-mat="topic" role="tab">💡 주제 한 줄</button>
+        </div>
+
+        <div class="mat-panel" data-panel="doc">
+          <label class="dropzone" id="docDrop" for="docInput">
+            <span class="dz-icon" aria-hidden="true">📥</span>
+            <span class="dz-title">PDF · TXT · MD 파일을 여기로 끌어다 놓거나 눌러서 고르기</span>
+            <span class="dz-sub">여러 파일 가능 · PDF는 글자를 추출하고, 스캔한 PDF는 ‘이미지·캡처’로 올려 주세요</span>
+          </label>
+          <input type="file" id="docInput" accept=".pdf,.txt,.md,.markdown,application/pdf,text/plain,text/markdown" multiple hidden>
+          <div id="docList" class="file-list"></div>
+        </div>
+
+        <div class="mat-panel" data-panel="text" hidden>
+          <textarea id="pasteText" class="textarea" rows="8" placeholder="강의자료·정리본·교재 내용을 그대로 붙여넣어 주세요. (PDF에서 추출된 글자도 여기에 모여요)"></textarea>
+        </div>
+
+        <div class="mat-panel" data-panel="image" hidden>
+          <label class="dropzone" id="imgDrop" for="imgInput">
+            <span class="dz-icon" aria-hidden="true">🖼</span>
+            <span class="dz-title">이미지·캡처를 여기로 끌어다 놓거나 눌러서 고르기</span>
+            <span class="dz-sub">최대 6장 · Gemini가 이미지를 읽어 출제해요 (API 키 필요)</span>
+          </label>
+          <input type="file" id="imgInput" accept="image/*" multiple hidden>
+          <div id="imgThumbs" class="img-thumbs"></div>
+        </div>
+
+        <div class="mat-panel" data-panel="topic" hidden>
+          <p class="hint-box">💡 자료 없이 <b>주제 한 줄</b>만으로도 문제를 만들 수 있어요. 아래 ‘주제 한 줄’에 단원명·키워드·범위를 적어 주세요. 예: “에릭슨의 심리사회적 발달이론 8단계”</p>
+        </div>
+
+        <div class="text-meta-row">
+          <span id="charCount" class="char-count">자료 글자 수 0자</span>
+          <button type="button" class="link-btn" data-act="clear-text">텍스트 비우기</button>
+        </div>
+
+        <label class="field">
+          <span class="field-label">주제 한 줄 <small>자료가 없어도 이걸로 출제돼요</small></span>
+          <input id="topicInput" class="input" type="text" placeholder="예: 에릭슨의 심리사회적 발달이론, 3단원 개념 비교" maxlength="120" autocomplete="off">
+        </label>
+
+        <label class="field">
+          <span class="field-label">범위 · 강조 포인트 <small>선택</small></span>
+          <input id="scopeInput" class="input" type="text" placeholder="예: 3단원만, 개념 비교 위주, 사례형 문제 포함" maxlength="200" autocomplete="off">
+        </label>
+
+        <div class="field">
+          <span class="field-label">저장할 폴더</span>
+          <div class="folder-pick">
+            <select id="folderSelect" class="select" aria-label="저장할 폴더"></select>
+            <button type="button" class="btn sm" data-act="new-folder-inline">＋ 새 폴더</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card setting-card">
+        <div class="card-head"><span class="step-no">2</span><h2>출제 설정</h2></div>
+
+        <div class="set-block">
+          <div class="set-label">문항 수</div>
+          <div class="chip-row" id="countRow"></div>
+        </div>
+
+        <div class="set-block">
+          <div class="set-label">난이도</div>
+          <div class="diff-row" id="diffRow"></div>
+        </div>
+
+        <div class="set-block">
+          <div class="set-label">문항 유형 <small>하나 이상 선택</small></div>
+          <div class="type-row">
+            <label class="type-opt"><input type="checkbox" id="typeMultiple" checked><span class="type-box"><b>객관식</b><small>5지선다 · 자동 채점</small></span></label>
+            <label class="type-opt"><input type="checkbox" id="typeShort" checked><span class="type-box"><b>주관식</b><small>단답형 · 자동 채점</small></span></label>
+            <label class="type-opt"><input type="checkbox" id="typeEssay" checked><span class="type-box"><b>서술형</b><small>AI 부분 점수 · 자가채점</small></span></label>
+          </div>
+        </div>
+
+        <div class="key-box" id="keyBox"></div>
+
+        <button type="button" class="primary-btn big generate-btn" id="generateBtn"><span aria-hidden="true">✨</span> AI로 새 문제 출제</button>
+        <p class="gen-hint" id="genHint"></p>
+        <p class="gen-error" id="genError" hidden></p>
+
+        <details class="tips">
+          <summary>이렇게 물어보면 더 좋아요</summary>
+          <ul>
+            <li>범위 칸에 “3단원만, 개념 비교 위주”처럼 콕 집어 주세요.</li>
+            <li>시험지를 만든 뒤 <b>‘🔄 이 자료로 새 문제 다시 출제’</b>를 누르면 이미 낸 문제를 빼고 새 각도로 또 출제해요.</li>
+            <li>서술형은 Gemini 키가 있으면 제출할 때 AI가 부분 점수와 피드백을 줘요. 키가 없으면 모범답안을 보고 자가채점해요.</li>
+            <li>모든 자료·키는 이 브라우저에만 저장되고 외부 서버로 가지 않아요.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 시험지 화면 (동적) ───────────── -->
+  <section class="view" id="view-exam" aria-label="시험지" hidden></section>
+
+</main>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toast-root" aria-live="polite"></div>
+<div id="printRoot" class="print-only" aria-hidden="true"></div>
+
+<script src="js/samples.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
